@@ -16,6 +16,13 @@ window.SITE_CONFIG = {
   */
   sheetCsvUrl: '',
 
+  /*
+    AorXC（大会）用 Cloudflare Worker（workers/contest-worker）の URL。
+    空のままだとブラウザ内ローカル動作確認モード（初期管理者パスワード: aoristos）で動作します。
+    デプロイ後に例: 'https://aoristos-contest.<サブドメイン>.workers.dev' を記入してください。
+  */
+  contestApiUrl: '',
+
   // シートの読み込み結果をブラウザに保持する時間（分）。通信量の節約用。
   sheetCacheMinutes: 3,
 

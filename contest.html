@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>AorXC（大会） — Aoristos</title>
+  <meta name="description" content="Aoristos 主催コンテスト「AorXC」。サイト上に掲示された問題へ解答を提出し、後日採点結果と講評を受け取ることができます。">
+  <meta name="author" content="Aoristos">
+  <meta name="theme-color" content="#ffffff">
+  <link rel="icon" href="favicon.ico" sizes="any">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+  <link rel="stylesheet" href="assets/style.css?v=20261216">
+  <link rel="stylesheet" href="assets/contest.css?v=20261216">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" crossorigin="anonymous">
+  <script>
+    window.pageConfig = { currentPage: 'contest', basePath: '' };
+  </script>
+  <script src="assets/config.js?v=20261216"></script>
+  <script src="assets/sheet.js?v=20261216" defer></script>
+  <script src="assets/header.js?v=20261216" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" crossorigin="anonymous" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" crossorigin="anonymous" defer></script>
+  <script src="assets/contest.js?v=20261216" defer></script>
+</head>
+<body>
+
+<main id="main">
+  <header class="page-hero">
+    <div class="container">
+      <p class="eyebrow" style="color:var(--cat-a)">AorXC</p>
+      <h1 class="page-title">AorXC 大会</h1>
+      <p class="page-lead">問題に挑戦し、解答を提出。後日、採点と講評をお返しします。</p>
+    </div>
+  </header>
+
+  <div class="container contest-wrap">
+    <!-- 接続先・動作モード案内 -->
+    <div class="contest-banner" id="modeBanner" hidden></div>
+
+    <!-- タブ -->
+    <div class="contest-tabs" role="tablist" aria-label="AorXC メニュー">
+      <button class="contest-tab" role="tab" id="tabParticipate" aria-selected="true" aria-controls="panelParticipate" type="button">問題・解答提出</button>
+      <button class="contest-tab" role="tab" id="tabResults" aria-selected="false" aria-controls="panelResults" type="button">採点結果を確認</button>
+      <button class="contest-tab" role="tab" id="tabAdmin" aria-selected="false" aria-controls="panelAdmin" type="button">管理者（全解答・採点・出題）</button>
+    </div>
+
+    <!-- 大会選択バー -->
+    <div class="contest-selector-bar">
+      <div class="contest-selector-left">
+        <label for="contestSelect" style="font-size:14px;font-weight:600;color:var(--ink-2)">大会</label>
+        <select id="contestSelect" class="contest-select"></select>
+        <span id="contestStatusBadge" class="badge badge-open">受付中</span>
+      </div>
+      <div style="font-size:13px;color:var(--ink-2)" id="contestMetaStats"></div>
+    </div>
+    <p class="contest-meta-desc" id="contestDesc"></p>
+
+    <!-- パネル1: 問題・解答提出 -->
+    <section id="panelParticipate" role="tabpanel" aria-labelledby="tabParticipate">
+      <div class="name-card">
+        <div class="name-card-head">
+          <label for="participantName">参加者名</label>
+          <span class="badge badge-req">必須</span>
+        </div>
+        <div class="name-card-row">
+          <input type="text" id="participantName" class="c-input name-input" maxlength="40" placeholder="氏名 または ハンドルネームを入力" autocomplete="name" required>
+        </div>
+        <p class="field-hint">解答を提出するには名前の入力が必要です。採点結果の返却・一覧表示に使用します。</p>
+        <p class="field-error" id="nameError" hidden></p>
+      </div>
+
+      <div id="problemList" class="problem-list"></div>
+
+      <div class="submit-bar" id="submitBar">
+        <div style="font-size:14px;color:var(--ink-2)">
+          入力した問題の解答をまとめて送信します（受付中は上書き再提出できます）。
+        </div>
+        <button type="button" class="c-btn" id="btnSubmitAll">解答を送信する</button>
+      </div>
+
+      <div id="receiptBox" class="receipt-box" hidden></div>
+    </section>
+
+    <!-- パネル2: 採点結果を確認 -->
+    <section id="panelResults" role="tabpanel" aria-labelledby="tabResults" hidden>
+      <h2 style="font-size:20px;margin-bottom:12px">自分の提出・採点結果</h2>
+      <div class="lookup-bar">
+        <input type="text" id="lookupReceipt" class="c-input" placeholder="受付コード（例: AOR-XXXXXX）">
+        <button type="button" class="c-btn c-btn-sec" id="btnLookup">結果を表示</button>
+      </div>
+      <div id="myResultsArea"></div>
+
+      <div id="publicRankingArea" style="margin-top:44px"></div>
+    </section>
+
+    <!-- パネル3: 管理者（全解答閲覧・採点・出題） -->
+    <section id="panelAdmin" role="tabpanel" aria-labelledby="tabAdmin" hidden>
+      <div id="adminLoginBox" class="admin-login">
+        <h2 style="font-size:20px;margin-bottom:8px">管理者ログイン</h2>
+        <p class="field-hint" style="margin:0 0 16px" id="adminLoginHint">管理者パスワードを入力すると、全員の解答閲覧・採点・新規大会の作成ができます。</p>
+        <input type="password" id="adminPasswordInput" class="c-input" placeholder="管理者パスワード" style="margin-bottom:12px">
+        <div style="display:flex;gap:10px;align-items:center">
+          <button type="button" class="c-btn" id="btnAdminLogin">ログイン</button>
+          <span class="field-error" id="adminLoginErr" style="margin:0" hidden></span>
+        </div>
+      </div>
+
+      <div id="adminDashboard" hidden>
+        <div class="admin-toolbar">
+          <div style="display:flex;gap:8px;flex-wrap:wrap">
+            <button type="button" class="c-btn c-btn-sec c-btn-sm" id="btnAdminViewSubs">全員の解答・採点</button>
+            <button type="button" class="c-btn c-btn-sec c-btn-sm" id="btnAdminViewEdit">この大会を編集</button>
+            <button type="button" class="c-btn c-btn-sec c-btn-sm" id="btnAdminViewNew">＋ 新しい大会を作成</button>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap">
+            <button type="button" class="c-btn c-btn-sm" id="btnPublishResults">採点結果を公開する</button>
+            <button type="button" class="c-btn c-btn-sec c-btn-sm" id="btnAdminLogout">ログアウト</button>
+          </div>
+        </div>
+
+        <!-- 管理者サブビューA: 全員の解答閲覧・採点 -->
+        <div id="adminSubsView" class="admin-section">
+          <div class="admin-toolbar">
+            <h2 style="margin:0">全員の解答一覧・採点</h2>
+            <div class="admin-filters">
+              <select id="adminViewMode" class="c-select" style="width:auto">
+                <option value="byParticipant">参加者ごとに表示</option>
+                <option value="byProblem">問題ごとに表示</option>
+              </select>
+              <select id="adminFilterProblem" class="c-select" style="width:auto">
+                <option value="all">すべての問題</option>
+              </select>
+              <select id="adminFilterStatus" class="c-select" style="width:auto">
+                <option value="all">すべて（未採点＋採点済）</option>
+                <option value="pending">未採点のみ</option>
+                <option value="graded">採点済のみ</option>
+              </select>
+              <button type="button" class="c-btn c-btn-sec c-btn-sm" id="btnExportCsv">CSV 出力</button>
+            </div>
+          </div>
+          <div id="adminSubsSummary" class="result-summary"></div>
+          <div id="adminSubsList"></div>
+        </div>
+
+        <!-- 管理者サブビューB: 大会・問題の作成／編集 -->
+        <div id="adminEditorView" class="admin-section" hidden>
+          <h2 id="editorHeading">大会の作成</h2>
+          <div style="display:grid;gap:14px;margin-bottom:20px">
+            <div>
+              <label for="edTitle" style="display:block;font-size:14px;font-weight:600;margin-bottom:4px">大会タイトル</label>
+              <input type="text" id="edTitle" class="c-input" placeholder="例: AorXC 第1回（数学Ⅰ）">
+            </div>
+            <div>
+              <label for="edDesc" style="display:block;font-size:14px;font-weight:600;margin-bottom:4px">説明・注意事項</label>
+              <textarea id="edDesc" class="c-textarea" style="min-height:80px" placeholder="出題範囲や採点方針など"></textarea>
+            </div>
+            <div>
+              <label for="edStatus" style="display:block;font-size:14px;font-weight:600;margin-bottom:4px">公開ステータス</label>
+              <select id="edStatus" class="c-select" style="max-width:260px">
+                <option value="open">受付中（解答を提出可能）</option>
+                <option value="closed">受付終了（採点中）</option>
+                <option value="graded">結果公開中（順位表・得点を公開）</option>
+                <option value="draft">下書き（管理者のみ表示）</option>
+              </select>
+            </div>
+          </div>
+
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px">
+            <h3 style="font-size:16px">問題リスト（LaTeX 数式 `$...$` / `$$...$$` 対応）</h3>
+            <button type="button" class="c-btn c-btn-sec c-btn-sm" id="btnAddProblem">＋ 問題を追加</button>
+          </div>
+          <div id="edProblemList"></div>
+
+          <div style="display:flex;gap:10px;margin-top:20px;flex-wrap:wrap">
+            <button type="button" class="c-btn" id="btnSaveContest">保存する</button>
+            <button type="button" class="c-btn c-btn-danger" id="btnDeleteContest" hidden>この大会を削除</button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+</main>
+
+<div class="toast-msg" id="toastMsg" role="status" aria-live="polite"></div>
+
+</body>
+</html>

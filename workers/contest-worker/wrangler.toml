@@ -1,0 +1,19 @@
+name = "aoristos-contest"
+main = "src/index.js"
+compatibility_date = "2025-04-01"
+workers_dev = true
+keep_vars = true
+
+[vars]
+# 本番公開後に許可オリジンを絞りたい場合はカンマ区切りで指定
+# 例: "https://aoristos.workers.dev,http://localhost:8000"
+ALLOWED_ORIGINS = "*"
+
+[[durable_objects.bindings]]
+name = "CONTEST_STORE"
+class_name = "ContestStore"
+
+# Cloudflare Workers 無料枠で利用できる SQLite バックエンドの Durable Object を使用
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["ContestStore"]

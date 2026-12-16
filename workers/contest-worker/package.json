@@ -1,0 +1,10 @@
+{
+  "name": "aoristos-contest-worker",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Aoristos 大会（出題・解答提出・後採点返却）用 Cloudflare Worker + Durable Objects",
+  "scripts": {
+    "dev": "wrangler dev",
+    "deploy": "wrangler deploy"
+  }
+}

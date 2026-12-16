@@ -13,6 +13,7 @@
   var base = page.basePath || '';
 
   var NAV = [
+    { key: 'contest', href: 'contest.html', label: '大会' },
     { key: 'activities', href: 'activities.html', label: '活動' },
     { key: 'publications', href: 'publications.html', label: '刊行物' },
     { key: 'blog', href: 'blog.html', label: 'ブログ' },
