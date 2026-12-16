@@ -4,6 +4,7 @@
   "$schema": "https://unpkg.com/wrangler/config-schema.json",
   "name": "aoristos",
   "compatibility_date": "2026-10-12",
+  "keep_vars": true,
   "assets": {
     "directory": ".",
     "not_found_handling": "404-page"
