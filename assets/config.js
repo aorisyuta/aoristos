@@ -33,6 +33,15 @@ window.SITE_CONFIG = {
   */
   defaultNews: [
     {
+      title: 'AorXC（大会）を開催しています。',
+      text: '数学Ⅰ 試行大会の問題を掲示中。名前を入力して解答を提出すると、採点・講評をお返しします。',
+      url: 'contest.html',
+      linkLabel: '大会ページへ',
+      art: 'pdf',
+      style: 'dark',
+      pin: true
+    },
+    {
       title: '部誌・解説を公開しています。',
       text: '物理チャレンジ 2026 第2チャレンジ理論問題の背景解説など。',
       url: 'publications.html',
